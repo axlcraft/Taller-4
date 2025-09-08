@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Dashboard - {{ user.full_name or user.username }}</h2>
+    
+    <div class="dashboard-container">
+        <div class="dashboard-card">
+            <h3>Últimas Métricas</h3>
+            {% if metrics %}
+                {% for metric in metrics[:3] %}
+                    <div style="margin-bottom: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 10px;">
+                        <p><strong>Presión:</strong> {{ metric.systolic_pressure }}/{{ metric.diastolic_pressure }} mmHg</p>
+                        <p><strong>Frecuencia Cardíaca:</strong> {{ metric.heart_rate }} lpm</p>
+                        <p><strong>Peso:</strong> {{ metric.weight }} kg</p>
+                        <small>{{ metric.created_at if metric.created_at else 'Sin fecha' }}</small>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No hay métricas registradas</p>
+            {% endif %}
+            <a href="{{ url_for('new_item') }}">Agregar Nueva Métrica</a>
+        </div>
+        
+        <div class="dashboard-card">
+            <h3>Resumen de Salud</h3>
+            {% if analysis %}
+                <p><strong>Presión Promedio:</strong> {{ "%.1f"|format(analysis.avg_systolic) }}/{{ "%.1f"|format(analysis.avg_diastolic) }} mmHg</p>
+                <p><strong>Frecuencia Cardíaca Promedio:</strong> {{ "%.1f"|format(analysis.avg_heart_rate) }} lpm</p>
+                <p><strong>Peso Promedio:</strong> {{ "%.1f"|format(analysis.avg_weight) }} kg</p>
+            {% else %}
+                <p>No hay suficientes datos para el análisis</p>
+            {% endif %}
+            <a href="{{ url_for('graficas') }}">Ver Gráficas</a>
+        </div>
+        
+        <div class="dashboard-card">
+            <h3>Alertas Recientes</h3>
+            {% if alerts %}
+                {% for alert in alerts[:3] %}
+                    <div class="alert alert-{{ alert.priority }}">
+                        <strong>{{ alert.title }}</strong>
+                        <p>{{ alert.message }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No tienes alertas pendientes</p>
+            {% endif %}
+            <a href="{{ url_for('alerts') }}">Ver Todas las Alertas</a>
+        </div>
+    </div>
+
+{% endblock %}

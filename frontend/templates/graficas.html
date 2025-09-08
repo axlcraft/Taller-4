@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Gráficas de Métricas de Salud</h2>
+    
+    <div class="chart-container">
+        <canvas id="pressureChart" width="400" height="200"></canvas>
+    </div>
+    
+    <div class="chart-container">
+        <canvas id="heartRateChart" width="400" height="200"></canvas>
+    </div>
+    
+    <div class="chart-container">
+        <canvas id="weightChart" width="400" height="200"></canvas>
+    </div>
+
+    <script>
+        // Pasar los datos del backend a una variable global para el JS externo
+        window.metricsData = {{ metrics|tojson }};
+    </script>
+    <script src="/static/js/metrics_charts.js"></script>
+
+{% endblock %}

@@ -1,0 +1,7 @@
+# Dependencias básicas para un servicio FastAPI
+fastapi
+uvicorn
+
+# PostgreSQL dependencies for analisis service
+psycopg2-binary
+sqlalchemy

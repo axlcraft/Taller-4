@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Sistema de Alertas de Salud</h2>
+    
+    <div style="text-align: center; margin: 2rem 0;">
+        <button onclick="generateAlert()" style="display: inline-block; width: auto; padding: 0.5rem 2rem;">
+            Simular Nueva Alerta
+        </button>
+    </div>
+
+    <div id="alerts-container">
+        {% if alerts %}
+            {% for alert in alerts %}
+                <div class="alert alert-{{ alert.priority }}" id="alert-{{ loop.index }}">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div style="flex: 1;">
+                            <h3>{{ alert.title }}</h3>
+                            <p>{{ alert.message }}</p>
+                            <small>{{ alert.created_at }}</small>
+                            <span class="priority-badge priority-{{ alert.priority }}">{{ alert.priority.upper() }}</span>
+                        </div>
+                        {% if not alert.is_read %}
+                            <button onclick="markAsRead('{{ alert.id }}', {{ loop.index }})" 
+                                    style="width: auto; padding: 0.5rem 1rem; margin-left: 1rem;">
+                                Marcar como Leída
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-low">
+                <h3>No hay alertas</h3>
+                <p>¡Excelente! No tienes alertas pendientes en este momento.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <style>
+        .priority-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 1rem;
+        }
+        
+        .priority-high { background: rgba(255, 99, 99, 0.3); }
+        .priority-medium { background: rgba(255, 193, 99, 0.3); }
+        .priority-low { background: rgba(99, 255, 193, 0.3); }
+        .priority-critical { background: rgba(255, 0, 0, 0.3); }
+    </style>
+
+    <script>
+        function generateAlert() {
+            // Simulación de diferentes tipos de alertas
+            const alertTypes = [
+                {
+                    title: "Presión Arterial Alta",
+                    message: "Tu presión arterial sistólica está por encima del rango normal (>140 mmHg)",
+                    priority: "high"
+                },
+                {
+                    title: "Frecuencia Cardíaca Irregular",
+                    message: "Se ha detectado una variación inusual en tu frecuencia cardíaca",
+                    priority: "medium"
+                },
+                {
+                    title: "Recordatorio de Medicación",
+                    message: "Es hora de tomar tu medicación para la presión arterial",
+                    priority: "low"
+                },
+                {
+                    title: "Consulta Médica Pendiente",
+                    message: "Tienes una cita médica programada para mañana",
+                    priority: "medium"
+                },
+                {
+                    title: "Emergencia Médica",
+                    message: "Se requiere atención médica inmediata - valores críticos detectados",
+                    priority: "critical"
+                }
+            ];
+
+            const randomAlert = alertTypes[Math.floor(Math.random() * alertTypes.length)];
+            
+            // Simular envío a API (posteriormente cambiarás esta URL)
+            fetch('/api/simulate-alert', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(randomAlert)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Recargar la página para mostrar la nueva alerta
+                    location.reload();
+                } else {
+                    alert('Error al generar la alerta: ' + (data.message || 'Error desconocido'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Mostrar la alerta localmente si hay error
+                showAlertLocally(randomAlert);
+            });
+        }
+
+        function showAlertLocally(alertData) {
+            const container = document.getElementById('alerts-container');
+            const alertDiv = document.createElement('div');
+            const now = new Date().toLocaleString();
+            
+            alertDiv.className = `alert alert-${alertData.priority}`;
+            alertDiv.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <h3>${alertData.title}</h3>
+                        <p>${alertData.message}</p>
+                        <small>${now}</small>
+                        <span class="priority-badge priority-${alertData.priority}">${alertData.priority.toUpperCase()}</span>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" 
+                            style="width: auto; padding: 0.5rem 1rem; margin-left: 1rem;">
+                        Marcar como Leída
+                    </button>
+                </div>
+            `;
+            
+            container.insertBefore(alertDiv, container.firstChild);
+        }
+
+        function markAsRead(alertId, index) {
+            fetch(`/api/alerts/${alertId}/read`, {
+                method: 'PUT'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success || data.message) {
+                    // Remover el botón y cambiar el estilo
+                    const alertElement = document.getElementById(`alert-${index}`);
+                    const button = alertElement.querySelector('button');
+                    if (button) {
+                        button.remove();
+                    }
+                    alertElement.style.opacity = '0.7';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Marcar como leída localmente
+                const alertElement = document.getElementById(`alert-${index}`);
+                const button = alertElement.querySelector('button');
+                if (button) {
+                    button.remove();
+                }
+                alertElement.style.opacity = '0.7';
+            });
+        }
+    </script>
+
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<body class="is-preload">
+    <!-- Header -->
+    <header id="header">
+        <h1>Registro de Usuario</h1>
+    </header>
+
+    <!-- Registration Form -->
+    <form id="signup-form" method="post" action="{{ url_for('register') }}">
+        <input type="text" name="full_name" id="full_name" placeholder="Nombre Completo" required />
+        <input type="text" name="username" id="username" placeholder="Nombre de Usuario" required />
+        <select name="user_type" id="user_type">
+            <option value="false">Paciente</option>
+            <option value="true">Médico</option>
+        </select>
+        <input type="email" name="email" id="email" placeholder="Email" required />
+        <input type="password" name="password" id="password" placeholder="Contraseña" required />
+        <input type="submit" value="Registrar" />
+    </form>
+    
+    <div style="text-align: center; margin-top: 1rem;">
+        <p>¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Iniciar Sesión</a></p>
+    </div>
+
+</body>
+{% endblock %}

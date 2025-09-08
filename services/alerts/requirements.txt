@@ -1,0 +1,6 @@
+# Dependencias básicas para un servicio FastAPI
+fastapi
+uvicorn
+
+# Redis dependencies for alerts service
+redis
